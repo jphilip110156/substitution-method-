@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Substitution Studio — Solving Systems by Substitution</title>
+<style>
+  :root {
+    --ink: #1C2B39;
+    --ink-soft: #364A5E;
+    --paper: #EEF2F6;
+    --paper-line: #C9D4DD;
+    --panel: #FFFFFF;
+    --green: #2F6F4E;
+    --green-soft: #E4EFE8;
+    --amber: #C98A2C;
+    --amber-soft: #FBEFDC;
+    --coral: #B5473A;
+    --coral-soft: #F6E7E4;
+    --text-muted: #5C6B7A;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background: var(--ink);
+    color: var(--ink);
+    padding: 28px 20px 48px;
+  }
+
+  .wrap { max-width: 980px; margin: 0 auto; }
+
+  header { color: var(--paper); margin-bottom: 26px; padding: 4px; }
+
+  header .eyebrow {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    color: var(--amber);
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+
+  header h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 32px;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+
+  header p { margin: 0; color: #B9C4CE; font-size: 15px; max-width: 660px; line-height: 1.5; }
+
+  .panel {
+    background: var(--panel);
+    border-radius: 10px;
+    padding: 22px 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.18);
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-family: Georgia, serif;
+    font-weight: 700;
+    font-size: 21px;
+    color: var(--ink);
+    margin: 0 0 6px;
+  }
+
+  .section-sub { color: var(--text-muted); font-size: 13.5px; margin: 0 0 18px; line-height: 1.5; }
+
+  /* ---- Worked example cards ---- */
+  .example-card {
+    border: 1px solid var(--paper-line);
+    border-radius: 9px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+
+  .example-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    background: var(--paper);
+    cursor: pointer;
+  }
+
+  .example-head .eq-pair {
+    font-family: 'Consolas', ui-monospace, monospace;
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+
+  .example-head .tag-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--green);
+    background: var(--green-soft);
+    padding: 3px 9px;
+    border-radius: 5px;
+    margin-right: 10px;
+  }
+
+  .example-body { padding: 0 18px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; }
+  .example-body.open { padding: 16px 18px 18px; max-height: 900px; }
+
+  .step-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-top: 1px dashed var(--paper-line);
+  }
+  .step-row:first-child { border-top: none; }
+
+  .step-num {
+    font-family: Georgia, serif;
+    font-weight: 700;
+    font-style: italic;
+    color: var(--green);
+    min-width: 20px;
+  }
+
+  .step-text { font-size: 14px; line-height: 1.5; }
+  .step-text .math { font-family: 'Consolas', ui-monospace, monospace; background: var(--paper); padding: 1px 6px; border-radius: 4px; }
+
+  .reveal-btn {
+    display: inline-block;
+    margin-top: 10px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .reveal-btn:hover { background: var(--ink-soft); }
+  .reveal-btn:disabled { background: var(--paper-line); color: var(--text-muted); cursor: default; }
+
+  .solution-banner {
+    margin-top: 12px;
+    background: var(--green-soft);
+    color: var(--green);
+    font-family: 'Consolas', ui-monospace, monospace;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 7px;
+    display: none;
+  }
+  .solution-banner.show { display: block; }
+
+  /* ---- Practice cards ---- */
+  .progress-bar-wrap {
+    background: var(--paper);
+    border-radius: 20px;
+    height: 10px;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+  .progress-bar-fill {
+    background: var(--green);
+    height: 100%;
+    width: 0%;
+    transition: width 0.35s ease;
+  }
+  .progress-label { font-size: 12.5px; color: var(--text-muted); margin-bottom: 18px; }
+
+  .practice-card {
+    border: 1px solid var(--paper-line);
+    border-radius: 9px;
+    padding: 16px 18px 18px;
+    margin-bottom: 14px;
+  }
+
+  .practice-card.solved { border-color: var(--green); background: var(--green-soft); }
+
+  .practice-eq {
+    font-family: 'Consolas', ui-monospace, monospace;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+
+  .practice-context { font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px; }
+
+  .answer-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+
+  .answer-field { display: flex; align-items: center; gap: 6px; }
+  .answer-field label { font-family: Georgia, serif; font-style: italic; font-weight: 700; font-size: 15px; }
+  .answer-field input {
+    width: 70px;
+    padding: 7px 8px;
+    border: 1.5px solid var(--paper-line);
+    border-radius: 6px;
+    font-family: 'Consolas', ui-monospace, monospace;
+    font-size: 14px;
+  }
+  .answer-field input.correct { border-color: var(--green); background: var(--green-soft); }
+  .answer-field input.incorrect { border-color: var(--coral); background: var(--coral-soft); }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .check-btn {
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 8px 16px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .check-btn:hover { background: #275C40; }
+
+  .hint-btn {
+    background: var(--amber-soft);
+    color: #8C5F1D;
+    border: 1px solid var(--amber);
+    border-radius: 7px;
+    padding: 8px 14px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .hint-btn:hover { background: var(--amber); color: white; }
+
+  .feedback-msg { font-size: 13px; margin-top: 8px; min-height: 16px; }
+  .feedback-msg.correct { color: var(--green); font-weight: 600; }
+  .feedback-msg.incorrect { color: var(--coral); }
+
+  .hint-box {
+    margin-top: 10px;
+    background: var(--amber-soft);
+    border-left: 3px solid var(--amber);
+    padding: 8px 12px;
+    border-radius: 0 6px 6px 0;
+    font-size: 13.5px;
+    display: none;
+  }
+  .hint-box.show { display: block; }
+
+  .walkthrough {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--paper-line);
+    display: none;
+  }
+  .walkthrough.show { display: block; }
+
+  .walkthrough-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--coral);
+    background: var(--coral-soft);
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+  }
+
+  .walkthrough .step-row { border-top: 1px dashed var(--paper-line); }
+  .walkthrough .step-row:first-of-type { border-top: none; }
+
+  .walkthrough .solution-banner { margin-top: 10px; }
+
+  footer { text-align: center; color: #8393A0; font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Business Math · Systems of Equations</div>
+    <h1>Substitution Studio</h1>
+    <p>A companion to the video lecture. Step through three fully worked examples at your own pace, then solve six practice problems yourself with instant feedback — no waiting for office hours to know if you're on track.</p>
+  </header>
+
+  <!-- WORKED EXAMPLES -->
+  <div class="panel">
+    <p class="section-title">Part 1 — Worked Examples</p>
+    <p class="section-sub">Click a step to reveal it. Try predicting the next step before you click.</p>
+    <div id="examplesContainer"></div>
+  </div>
+
+  <!-- PRACTICE -->
+  <div class="panel">
+    <p class="section-title">Part 2 — Your Turn</p>
+    <p class="section-sub">Solve each system and enter both values. Use "Hint" if you get stuck — it won't count against you.</p>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0 of 6 solved</div>
+    <div id="practiceContainer"></div>
+  </div>
+
+  <footer>Substitution Studio · works offline once loaded · your answers are not saved when you close this page</footer>
+</div>
+
+<script>
+/* ---------------- WORKED EXAMPLES ---------------- */
+const examples = [
+  {
+    tag: "Warm-up",
+    eqPair: "y = 2x + 1     3x + y = 11",
+    steps: [
+      "One equation is already solved for a variable: <span class=\"math\">y = 2x + 1</span>.",
+      "Substitute that expression for y in the second equation: <span class=\"math\">3x + (2x + 1) = 11</span>.",
+      "Combine like terms: <span class=\"math\">5x + 1 = 11</span>, so <span class=\"math\">5x = 10</span>, giving <span class=\"math\">x = 2</span>.",
+      "Back-substitute x = 2 into y = 2x + 1: <span class=\"math\">y = 2(2) + 1 = 5</span>."
+    ],
+    solution: "Solution: (x, y) = (2, 5)"
+  },
+  {
+    tag: "Standard",
+    eqPair: "x = y − 4     2x + 3y = 7",
+    steps: [
+      "x is already isolated: <span class=\"math\">x = y − 4</span>.",
+      "Substitute into the second equation: <span class=\"math\">2(y − 4) + 3y = 7</span>.",
+      "Distribute and combine like terms: <span class=\"math\">2y − 8 + 3y = 7 → 5y − 8 = 7</span>.",
+      "Move the constant to the other side: add 8 to both sides: <span class=\"math\">5y = 7 + 8 = 15</span>.",
+      "Isolate y by dividing both sides by 5: <span class=\"math\">y = 15 ÷ 5 = 3</span>.",
+      "Back-substitute y = 3 into x = y − 4: <span class=\"math\">x = 3 − 4 = −1</span>."
+    ],
+    solution: "Solution: (x, y) = (−1, 3)"
+  },
+  {
+    tag: "Isolate first",
+    eqPair: "2x + y = 9     x − y = 3",
+    steps: [
+      "Neither equation is pre-solved, so isolate a variable first. From the second equation: <span class=\"math\">x = y + 3</span>.",
+      "Substitute into the first equation: <span class=\"math\">2(y + 3) + y = 9</span>.",
+      "Distribute and combine: <span class=\"math\">2y + 6 + y = 9 → 3y + 6 = 9 → 3y = 3 → y = 1</span>.",
+      "Back-substitute y = 1 into x = y + 3: <span class=\"math\">x = 1 + 3 = 4</span>."
+    ],
+    solution: "Solution: (x, y) = (4, 1)"
+  }
+];
+
+const examplesContainer = document.getElementById('examplesContainer');
+
+examples.forEach((ex, idx) => {
+  const card = document.createElement('div');
+  card.className = 'example-card';
+  card.innerHTML = `
+    <div class="example-head" data-idx="${idx}">
+      <span class="eq-pair"><span class="tag-label">${ex.tag}</span>${ex.eqPair}</span>
+      <span style="color:var(--text-muted); font-size:18px;">＋</span>
+    </div>
+    <div class="example-body" id="body-${idx}">
+      <div id="steps-${idx}"></div>
+      <button class="reveal-btn" id="revealBtn-${idx}">Reveal next step</button>
+      <div class="solution-banner" id="solBanner-${idx}">${ex.solution}</div>
+    </div>
+  `;
+  examplesContainer.appendChild(card);
+});
+
+let exampleState = examples.map(() => 0); // how many steps revealed
+
+function toggleExample(idx) {
+  const body = document.getElementById(`body-${idx}`);
+  body.classList.toggle('open');
+}
+
+examples.forEach((ex, idx) => {
+  document.querySelector(`.example-head[data-idx="${idx}"]`).addEventListener('click', () => toggleExample(idx));
+  document.getElementById(`revealBtn-${idx}`).addEventListener('click', () => revealStep(idx));
+});
+
+function revealStep(idx) {
+  const ex = examples[idx];
+  const stepsDiv = document.getElementById(`steps-${idx}`);
+  const btn = document.getElementById(`revealBtn-${idx}`);
+  const revealed = exampleState[idx];
+
+  if (revealed < ex.steps.length) {
+    const row = document.createElement('div');
+    row.className = 'step-row';
+    row.innerHTML = `<span class="step-num">${revealed + 1}</span><span class="step-text">${ex.steps[revealed]}</span>`;
+    stepsDiv.appendChild(row);
+    exampleState[idx]++;
+  }
+
+  if (exampleState[idx] >= ex.steps.length) {
+    btn.disabled = true;
+    btn.textContent = 'All steps shown';
+    document.getElementById(`solBanner-${idx}`).classList.add('show');
+  }
+}
+
+/* ---------------- PRACTICE PROBLEMS ---------------- */
+const practice = [
+  {
+    eqPair: "y = x + 3     2x + y = 12",
+    context: "Substitute the first equation directly — no isolating needed.",
+    x: 3, y: 6,
+    hints: [
+      "Substitute (x + 3) for y in the second equation: 2x + (x + 3) = 12.",
+      "Combine like terms: 3x + 3 = 12, so 3x = 9.",
+      "That gives x = 3. Back-substitute into y = x + 3 to find y."
+    ],
+    steps: [
+      "y is already isolated: <span class=\"math\">y = x + 3</span>.",
+      "Substitute into the second equation: <span class=\"math\">2x + (x + 3) = 12</span>.",
+      "Combine like terms: <span class=\"math\">3x + 3 = 12 → 3x = 9 → x = 3</span>.",
+      "Back-substitute x = 3 into y = x + 3: <span class=\"math\">y = 3 + 3 = 6</span>."
+    ],
+    solution: "Solution: (x, y) = (3, 6)"
+  },
+  {
+    eqPair: "x = 2y − 1     3x + 4y = 17",
+    context: "x is already isolated in terms of y.",
+    x: 3, y: 2,
+    hints: [
+      "Substitute (2y − 1) for x: 3(2y − 1) + 4y = 17.",
+      "Distribute: 6y − 3 + 4y = 17 → 10y − 3 = 17.",
+      "Solve: 10y = 20, so y = 2. Back-substitute into x = 2y − 1."
+    ],
+    steps: [
+      "x is already isolated: <span class=\"math\">x = 2y − 1</span>.",
+      "Substitute into the second equation: <span class=\"math\">3(2y − 1) + 4y = 17</span>.",
+      "Distribute and combine: <span class=\"math\">6y − 3 + 4y = 17 → 10y − 3 = 17 → 10y = 20 → y = 2</span>.",
+      "Back-substitute y = 2 into x = 2y − 1: <span class=\"math\">x = 2(2) − 1 = 3</span>."
+    ],
+    solution: "Solution: (x, y) = (3, 2)"
+  },
+  {
+    eqPair: "2x − y = 5     x + y = 7",
+    context: "Neither variable is isolated yet — pick the easiest one.",
+    x: 4, y: 3,
+    hints: [
+      "Isolate y in the second equation: y = 7 − x.",
+      "Substitute into the first equation: 2x − (7 − x) = 5.",
+      "Distribute the negative sign: 2x − 7 + x = 5 → 3x − 7 = 5 → 3x = 12, so x = 4."
+    ],
+    steps: [
+      "Isolate y using the second equation: <span class=\"math\">y = 7 − x</span>.",
+      "Substitute into the first equation: <span class=\"math\">2x − (7 − x) = 5</span>.",
+      "Distribute the negative sign and combine: <span class=\"math\">2x − 7 + x = 5 → 3x − 7 = 5 → 3x = 12 → x = 4</span>.",
+      "Back-substitute x = 4 into y = 7 − x: <span class=\"math\">y = 7 − 4 = 3</span>."
+    ],
+    solution: "Solution: (x, y) = (4, 3)"
+  },
+  {
+    eqPair: "y = −3x + 10     x − 2y = 8",
+    context: "Watch the signs carefully on this one.",
+    x: 4, y: -2,
+    hints: [
+      "Substitute (−3x + 10) for y: x − 2(−3x + 10) = 8.",
+      "Distribute: x + 6x − 20 = 8 → 7x − 20 = 8.",
+      "Solve: 7x = 28, so x = 4. Back-substitute into y = −3x + 10."
+    ],
+    steps: [
+      "y is already isolated: <span class=\"math\">y = −3x + 10</span>.",
+      "Substitute into the second equation: <span class=\"math\">x − 2(−3x + 10) = 8</span>.",
+      "Distribute carefully (double negative): <span class=\"math\">x + 6x − 20 = 8 → 7x − 20 = 8 → 7x = 28 → x = 4</span>.",
+      "Back-substitute x = 4 into y = −3x + 10: <span class=\"math\">y = −3(4) + 10 = −2</span>."
+    ],
+    solution: "Solution: (x, y) = (4, −2)"
+  },
+  {
+    eqPair: "−x + y = 1     4x − y = 14",
+    context: "Negative coefficients — isolate y from the first equation.",
+    x: 5, y: 6,
+    hints: [
+      "Isolate y in the first equation: y = x + 1.",
+      "Substitute into the second: 4x − (x + 1) = 14.",
+      "Distribute: 4x − x − 1 = 14 → 3x − 1 = 14 → 3x = 15, so x = 5."
+    ],
+    steps: [
+      "Isolate y using the first equation: <span class=\"math\">y = x + 1</span>.",
+      "Substitute into the second equation: <span class=\"math\">4x − (x + 1) = 14</span>.",
+      "Distribute the negative sign and combine: <span class=\"math\">4x − x − 1 = 14 → 3x − 1 = 14 → 3x = 15 → x = 5</span>.",
+      "Back-substitute x = 5 into y = x + 1: <span class=\"math\">y = 5 + 1 = 6</span>."
+    ],
+    solution: "Solution: (x, y) = (5, 6)"
+  },
+  {
+    eqPair: "R = 15x     R = 5x + 200",
+    context: "Business application: R is revenue, x is units sold. Find the break-even point.",
+    x: 20, y: 300,
+    xLabel: "x", yLabel: "R",
+    hints: [
+      "Both equations already equal R, so set them equal to each other: 15x = 5x + 200.",
+      "Subtract 5x from both sides: 10x = 200, so x = 20.",
+      "Back-substitute x = 20 into R = 15x to find the break-even revenue."
+    ],
+    steps: [
+      "Both equations are already solved for R, so set the two expressions equal: <span class=\"math\">15x = 5x + 200</span>.",
+      "Subtract 5x from both sides: <span class=\"math\">10x = 200</span>.",
+      "Solve for x: <span class=\"math\">x = 20</span>.",
+      "Back-substitute x = 20 into R = 15x: <span class=\"math\">R = 15(20) = 300</span>."
+    ],
+    solution: "Solution: break-even at x = 20 units, R = 300"
+  }
+];
+
+const practiceContainer = document.getElementById('practiceContainer');
+let solvedCount = 0;
+
+practice.forEach((pr, idx) => {
+  const xLabel = pr.xLabel || 'x';
+  const yLabel = pr.yLabel || 'y';
+  const card = document.createElement('div');
+  card.className = 'practice-card';
+  card.id = `practice-${idx}`;
+  card.innerHTML = `
+    <div class="practice-eq">${pr.eqPair}</div>
+    <div class="practice-context">${pr.context}</div>
+    <div class="answer-row">
+      <div class="answer-field">
+        <label>${xLabel} =</label>
+        <input type="text" id="xInput-${idx}" inputmode="decimal">
+      </div>
+      <div class="answer-field">
+        <label>${yLabel} =</label>
+        <input type="text" id="yInput-${idx}" inputmode="decimal">
+      </div>
+      <div class="btn-row">
+        <button class="check-btn" id="checkBtn-${idx}">Check answer</button>
+        <button class="hint-btn" id="hintBtn-${idx}">Hint</button>
+      </div>
+    </div>
+    <div class="feedback-msg" id="feedback-${idx}"></div>
+    <div class="hint-box" id="hintBox-${idx}"></div>
+    <div class="walkthrough" id="walkthrough-${idx}">
+      <span class="walkthrough-label">Step-by-step walkthrough</span>
+      <div id="walkthroughSteps-${idx}"></div>
+      <div class="solution-banner show">${pr.solution}</div>
+    </div>
+  `;
+  practiceContainer.appendChild(card);
+});
+
+let hintLevel = practice.map(() => 0);
+let solvedFlags = practice.map(() => false);
+let attemptCounts = practice.map(() => 0);
+let walkthroughShown = practice.map(() => false);
+
+practice.forEach((pr, idx) => {
+  document.getElementById(`checkBtn-${idx}`).addEventListener('click', () => checkAnswer(idx));
+  document.getElementById(`hintBtn-${idx}`).addEventListener('click', () => showHint(idx));
+  [`xInput-${idx}`, `yInput-${idx}`].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkAnswer(idx);
+    });
+  });
+});
+
+function showHint(idx) {
+  const pr = practice[idx];
+  const box = document.getElementById(`hintBox-${idx}`);
+  const level = hintLevel[idx];
+  if (level < pr.hints.length) {
+    box.innerHTML = pr.hints.slice(0, level + 1).map((h, i) => `<div style="margin-bottom:4px;"><strong>Hint ${i + 1}:</strong> ${h}</div>`).join('');
+    box.classList.add('show');
+    hintLevel[idx]++;
+  }
+}
+
+function checkAnswer(idx) {
+  const pr = practice[idx];
+  const xInput = document.getElementById(`xInput-${idx}`);
+  const yInput = document.getElementById(`yInput-${idx}`);
+  const feedback = document.getElementById(`feedback-${idx}`);
+
+  const xVal = parseFloat(xInput.value);
+  const yVal = parseFloat(yInput.value);
+
+  const xOk = !isNaN(xVal) && Math.abs(xVal - pr.x) < 0.01;
+  const yOk = !isNaN(yVal) && Math.abs(yVal - pr.y) < 0.01;
+
+  xInput.classList.remove('correct', 'incorrect');
+  yInput.classList.remove('correct', 'incorrect');
+  xInput.classList.add(xOk ? 'correct' : 'incorrect');
+  yInput.classList.add(yOk ? 'correct' : 'incorrect');
+
+  if (xOk && yOk) {
+    feedback.textContent = 'Correct! Both values check out.';
+    feedback.className = 'feedback-msg correct';
+    if (!solvedFlags[idx]) {
+      solvedFlags[idx] = true;
+      solvedCount++;
+      document.getElementById(`practice-${idx}`).classList.add('solved');
+      updateProgress();
+    }
+  } else {
+    attemptCounts[idx]++;
+    if (attemptCounts[idx] >= 3 && !walkthroughShown[idx]) {
+      feedback.textContent = "Let's walk through this one together — see the full solution below.";
+      feedback.className = 'feedback-msg incorrect';
+      showWalkthrough(idx);
+    } else {
+      const remaining = 3 - attemptCounts[idx];
+      feedback.textContent = remaining > 0
+        ? `Not quite yet — try again, or click Hint for a nudge. (${remaining} more ${remaining === 1 ? 'try' : 'tries'} before we show the full solution.)`
+        : 'Not quite yet — try again, or click Hint for a nudge.';
+      feedback.className = 'feedback-msg incorrect';
+    }
+  }
+}
+
+function showWalkthrough(idx) {
+  const pr = practice[idx];
+  walkthroughShown[idx] = true;
+  const stepsDiv = document.getElementById(`walkthroughSteps-${idx}`);
+  stepsDiv.innerHTML = pr.steps.map((s, i) =>
+    `<div class="step-row"><span class="step-num">${i + 1}</span><span class="step-text">${s}</span></div>`
+  ).join('');
+  document.getElementById(`walkthrough-${idx}`).classList.add('show');
+  // Pre-fill hint box progress so the Hint button doesn't repeat what's now shown in full
+  hintLevel[idx] = pr.hints.length;
+}
+
+function updateProgress() {
+  const pct = (solvedCount / practice.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${solvedCount} of ${practice.length} solved`;
+}
+</script>
+</body>
+</html>
